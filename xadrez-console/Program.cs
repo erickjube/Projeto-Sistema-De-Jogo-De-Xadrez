@@ -1,16 +1,13 @@
 ﻿using tabuleiro;
 
-namespace xadrez_console
-{
-    public class Program
-    {
-        static void Main(string[] args)
-        {
-            Posicao P;
-            P = new Posicao(3, 4);
+namespace xadrez_console;
 
-            Console.WriteLine("Posição: " + P);
-            Console.ReadLine();
-        }
+public class Program
+{
+    static void Main(string[] args)
+    {
+        Tabuleiro tab = new Tabuleiro(8, 8);
+
+        Console.ReadLine();
     }
 }
