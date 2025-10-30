@@ -1,6 +1,6 @@
 ﻿namespace tabuleiro;
 
-public class Peca
+public abstract class Peca
 {
     public Posicao posicao { get; set; }
     // Protected: pode ser alterada apenas por ela mesma e pelas suas subclasses
@@ -20,4 +20,7 @@ public class Peca
     {
         qteMovimentos++;
     }
+
+    public abstract bool[,] movimentosPossiveis();
+
 }
