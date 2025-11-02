@@ -12,6 +12,7 @@ public class PartidaDeXadrez
     private HashSet<Peca> pecas;
     private HashSet<Peca> capturadas;
     public bool xeque { get; private set; }
+    public Peca vulneravelEnPassant { get; private set; }
 
     public PartidaDeXadrez()
     {
@@ -20,6 +21,7 @@ public class PartidaDeXadrez
         terminada = false;
         jogadorAtual = Cor.Branca;
         xeque = false;
+        vulneravelEnPassant = null;
         pecas = new HashSet<Peca>();
         capturadas = new HashSet<Peca>();
         colocarPecas();
@@ -56,6 +58,24 @@ public class PartidaDeXadrez
             tab.colocarPeca(T, destinoT);
         }
 
+        // #jogadaespecial en passant
+        if (p is Peao)
+        {
+            if (origem.coluna != destino.coluna && pecaCapturada == null)
+            {
+                Posicao posP;
+                if (p.cor == Cor.Branca)
+                {
+                    posP = new Posicao(destino.linha + 1, destino.coluna);
+                }
+                else
+                {
+                    posP = new Posicao(destino.linha - 1, destino.coluna);
+                }
+                pecaCapturada = tab.retirarPeca(posP);
+                capturadas.Add(pecaCapturada);
+            }
+        }
         return pecaCapturada;
     }
 
@@ -89,6 +109,25 @@ public class PartidaDeXadrez
             T.decrementarQteMovimentos();
             tab.colocarPeca(T, origemT);
         }
+
+        // #jogadaespecial en passant
+        if (p is Peao)
+        {
+            if (origem.coluna != destino.coluna && pecaCapturada == vulneravelEnPassant)
+            {
+                Peca peao = tab.retirarPeca(destino);
+                Posicao posP;
+                if (p.cor == Cor.Branca)
+                {
+                    posP = new Posicao(3, destino.coluna);
+                }
+                else
+                {
+                    posP = new Posicao(4, destino.coluna);
+                }
+                tab.colocarPeca(peao, posP);
+            }
+        }
     }
 
     public void realizaJogada(Posicao origem, Posicao destino)
@@ -99,6 +138,18 @@ public class PartidaDeXadrez
         {
             desfazMovimento(origem, destino, pecaCapturada);
             throw new TabuleiroException("Você não pode se colocar em xeque!");
+        }
+
+        Peca p = tab.peca(destino);
+
+        // #JogadaEspecial promocao
+        if ((p.cor == Cor.Branca && destino.linha == 0) || (p.cor == Cor.Preta && destino.linha == 7))
+        {
+            p = tab.retirarPeca(destino);
+            pecas.Remove(p);
+            Peca dama = new Dama(tab, p.cor);
+            tab.colocarPeca(dama, destino);
+            pecas.Add(dama);
         }
 
         if (estaEmXeque(adversaria(jogadorAtual)))
@@ -118,6 +169,16 @@ public class PartidaDeXadrez
         {
             turno++;
             mudaJogador();
+        }
+
+        // #jogadaespecial en passant
+        if (p is Peao && (destino.linha == origem.linha - 2 || destino.linha == origem.linha + 2))
+        {
+            vulneravelEnPassant = p;
+        }
+        else
+        {
+            vulneravelEnPassant = null;
         }
     }
 
